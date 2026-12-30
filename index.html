@@ -69,6 +69,9 @@
   </style>
 </head>
 <body class="px-4 py-10 flex items-center justify-center">
+  <!-- ملف الصوت المرفق في المستودع -->
+  <audio id="bg-audio" src="./2rrFrJSMvyI.mp3" autoplay loop preload="auto" playsinline></audio>
+
   <main class="w-full max-w-2xl space-y-6">
     <!-- Header -->
     <header class="text-center space-y-2">
@@ -126,6 +129,13 @@
         </button>
         <button
           type="button"
+          id="audio-toggle-btn"
+          class="rounded-xl px-4 py-2 text-xs sm:text-sm font-bold border border-goldSoft/60 bg-cream text-burgundy hover:bg-blush/50 transition"
+        >
+          إيقاف الصوت
+        </button>
+        <button
+          type="button"
           id="next-btn"
           class="rounded-xl px-5 py-2.5 text-sm font-bold bg-burgundy text-ivory hover:bg-burgundyDark transition"
         >
@@ -136,6 +146,67 @@
   </main>
 
   <script>
+    const audio = document.getElementById('bg-audio');
+    const audioBtn = document.getElementById('audio-toggle-btn');
+    let userPausedAudio = false;
+
+    function syncAudioButton() {
+      if (audio.paused) {
+        audioBtn.textContent = 'تشغيل الصوت';
+      } else {
+        audioBtn.textContent = 'إيقاف الصوت';
+      }
+    }
+
+    async function tryAutoplay() {
+      if (userPausedAudio) return;
+      try {
+        audio.muted = false;
+        await audio.play();
+      } catch (_) {
+        // إذا منع المتصفح التشغيل التلقائي، سنشغله عند أول لمسة/نقرة
+      }
+      syncAudioButton();
+    }
+
+    function unlockOnFirstInteraction() {
+      const handler = async () => {
+        if (!userPausedAudio && audio.paused) {
+          try {
+            audio.muted = false;
+            await audio.play();
+          } catch (_) {}
+        }
+        syncAudioButton();
+        document.removeEventListener('pointerdown', handler);
+        document.removeEventListener('keydown', handler);
+      };
+      document.addEventListener('pointerdown', handler, { passive: true });
+      document.addEventListener('keydown', handler);
+    }
+
+    audioBtn.addEventListener('click', async () => {
+      if (audio.paused) {
+        userPausedAudio = false;
+        try {
+          audio.muted = false;
+          await audio.play();
+        } catch (_) {}
+      } else {
+        userPausedAudio = true;
+        audio.pause();
+      }
+      syncAudioButton();
+    });
+
+    audio.addEventListener('play', syncAudioButton);
+    audio.addEventListener('pause', syncAudioButton);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      unlockOnFirstInteraction();
+      tryAutoplay();
+    });
+
     const cards = [
       {
         badge: 'بداية العام',
