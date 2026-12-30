@@ -2,16 +2,16 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إلى هُبُوشتي — ١ يناير ٢٠٢٧</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>إِلَى هُبُوشَتي — ١ يناير ٢٠٢٧</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <!-- Google Fonts: Amiri, Aref Ruqaa, Tajawal, Cormorant Garamond -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
 
   <script>
     tailwind.config = {
@@ -31,153 +31,886 @@
             amiri: ['Amiri', 'serif'],
             ruqaa: ['Aref Ruqaa', 'serif'],
             tajawal: ['Tajawal', 'sans-serif'],
-          },
-        },
-      },
-    };
+            serifEn: ['Cormorant Garamond', 'serif'],
+          }
+        }
+      }
+    }
   </script>
 
   <style>
-    body {
-      background: radial-gradient(circle at top, #fdf8f3 0%, #f7eee4 65%, #f3d5d5 100%);
-      color: #4a101d;
-      font-family: 'Tajawal', sans-serif;
-      min-height: 100vh;
+    :root {
+      --bg-ivory: #fdf8f3;
+      --burgundy: #6e1d2f;
+      --burgundy-dark: #4a101d;
+      --gold: #c8a26a;
+      --blush: #f3d5d5;
     }
 
-    .card-surface {
-      background: rgba(253, 248, 243, 0.92);
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #fffaf5 0%, #f8ece4 45%, #f0dad7 100%);
+      font-family: 'Amiri', serif;
+      color: var(--burgundy-dark);
+      user-select: none;
+    }
+
+    /* Ambient floating hearts/petals canvas */
+    #ambientCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Burst hearts/confetti canvas on top */
+    #burstCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Paper card styling with vintage letter aesthetic */
+    .letter-card {
+      position: relative;
+      background: linear-gradient(155deg, #fffdfb 0%, #fbf3ea 55%, #f6e7e2 100%);
       border: 1px solid rgba(200, 162, 106, 0.45);
-      box-shadow: 0 20px 50px rgba(74, 16, 29, 0.12);
+      box-shadow:
+        0 25px 60px -15px rgba(74, 16, 29, 0.22),
+        0 10px 25px -10px rgba(74, 16, 29, 0.12),
+        inset 0 0 0 6px rgba(255, 255, 255, 0.55),
+        inset 0 0 0 7px rgba(200, 162, 106, 0.35);
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out, box-shadow 0.3s ease;
+    }
+
+    /* Subtle paper grain overlay */
+    .letter-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(110, 29, 47, 0.03) 1px, transparent 0);
+      background-size: 18px 18px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Repeating watermark background "I love you" */
+    .watermark-layer {
+      position: absolute;
+      inset: -30%;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: center;
+      justify-content: center;
+      gap: 0.7rem 1.4rem;
+      transform: rotate(-16deg);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.085;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--burgundy);
+      line-height: 1.4;
+      overflow: hidden;
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Cover Envelope Animation */
+    #coverScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(253,248,243,0.96) 0%, rgba(242,217,215,0.98) 100%);
       backdrop-filter: blur(8px);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s;
     }
 
-    .fade-in {
-      animation: fadeIn 0.45s ease both;
+    #coverScreen.hidden-cover {
+      opacity: 0;
+      transform: scale(1.06) translateY(-18px);
+      visibility: hidden;
+      pointer-events: none;
     }
 
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    /* Envelope seal pulse */
+    @keyframes sealPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(110, 29, 47, 0.45); }
+      50% { transform: scale(1.05); box-shadow: 0 0 0 14px rgba(110, 29, 47, 0); }
+    }
+
+    .wax-seal {
+      animation: sealPulse 2.8s infinite ease-in-out;
+    }
+
+    /* Card stage & transition animations */
+    .card-stage {
+      perspective: 1400px;
+    }
+
+    .slide-card {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(0) scale(0.94) rotateY(8deg);
+      transition:
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide-card.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1) rotateY(0deg);
+      z-index: 10;
+    }
+
+    .slide-card.prev {
+      opacity: 0;
+      transform: translateX(48px) scale(0.92) rotateY(-10deg);
+      z-index: 5;
+    }
+
+    .slide-card.next {
+      opacity: 0;
+      transform: translateX(-48px) scale(0.92) rotateY(10deg);
+      z-index: 5;
+    }
+
+    /* Custom thin scrollbar for long text on very small phones */
+    .card-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .card-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .card-scroll::-webkit-scrollbar-thumb {
+      background: rgba(110, 29, 47, 0.2);
+      border-radius: 999px;
+    }
+
+    /* Toast notification */
+    #toast {
+      position: fixed;
+      top: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      z-index: 80;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Delicate corner flourish */
+    .corner-ornament {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-color: rgba(200, 162, 106, 0.65);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Music visualizer bars animation */
+    .music-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+    }
+    .music-bars span {
+      display: block;
+      width: 2.5px;
+      background-color: #6e1d2f;
+      border-radius: 2px;
+      height: 4px;
+      transition: height 0.2s ease;
+    }
+    .music-playing .music-bars span:nth-child(1) { animation: barBounce 0.7s infinite ease-in-out; }
+    .music-playing .music-bars span:nth-child(2) { animation: barBounce 0.9s infinite ease-in-out 0.2s; }
+    .music-playing .music-bars span:nth-child(3) { animation: barBounce 0.6s infinite ease-in-out 0.4s; }
+    @keyframes barBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+
+    /* Subtle custom volume slider */
+    .volume-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 52px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(110, 29, 47, 0.2);
+      outline: none;
+      cursor: pointer;
+    }
+    .volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #6e1d2f;
+      border: 1.5px solid #e6cfa8;
+      cursor: pointer;
+    }
+    .volume-slider::-moz-range-thumb {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #6e1d2f;
+      border: 1.5px solid #e6cfa8;
+      cursor: pointer;
     }
   </style>
 </head>
-<body class="px-4 py-10 flex items-center justify-center">
-  <!-- ملف الصوت المرفق في المستودع -->
-  <audio id="bg-audio" src="./2rrFrJSMvyI.mp3" autoplay loop preload="auto" playsinline></audio>
+<body class="flex flex-col items-center justify-between min-h-screen">
 
-  <main class="w-full max-w-2xl space-y-6">
-    <!-- Header -->
-    <header class="text-center space-y-2">
-      <p class="text-sm tracking-widest text-goldSoft font-medium">١ يناير ٢٠٢٧</p>
-      <h1 class="font-ruqaa text-4xl sm:text-5xl text-burgundy">إلى هُبُوشتي</h1>
-      <p class="font-amiri text-lg text-burgundyDark/80">
-        بطاقات إهداء تفاعلية — اختر بطاقة لفتح رسالتها
-      </p>
-    </header>
+  <!-- Ambient floating hearts/petals canvas -->
+  <canvas id="ambientCanvas"></canvas>
 
-    <!-- Tabs -->
-    <nav class="grid grid-cols-3 gap-2 sm:gap-3" aria-label="بطاقات الإهداء">
-      <button
-        type="button"
-        data-card="0"
-        class="tab-btn rounded-2xl py-3 px-4 font-bold text-sm sm:text-base transition border border-goldSoft/50 bg-burgundy text-ivory"
-      >
-        البطاقة الأولى
-      </button>
-      <button
-        type="button"
-        data-card="1"
-        class="tab-btn rounded-2xl py-3 px-4 font-bold text-sm sm:text-base transition border border-goldSoft/50 bg-ivory text-burgundy hover:bg-cream"
-      >
-        البطاقة الثانية
-      </button>
-      <button
-        type="button"
-        data-card="2"
-        class="tab-btn rounded-2xl py-3 px-4 font-bold text-sm sm:text-base transition border border-goldSoft/50 bg-ivory text-burgundy hover:bg-cream"
-      >
-        البطاقة الثالثة
-      </button>
-    </nav>
+  <!-- Confetti / Hearts Burst Canvas -->
+  <canvas id="burstCanvas"></canvas>
 
-    <!-- Active Card -->
-    <section id="card-container" class="card-surface rounded-3xl p-6 sm:p-10 space-y-6 fade-in">
-      <div class="flex items-center justify-between border-b border-goldSoft/30 pb-4">
-        <span id="card-badge" class="text-xs sm:text-sm px-3 py-1 rounded-full bg-blush/60 text-burgundy font-bold">
-          بداية العام
-        </span>
-        <span id="card-counter" class="text-sm text-burgundyDark/60">١ / ٣</span>
+  <!-- Toast message box (no alert() used) -->
+  <div id="toast" class="px-6 py-3 rounded-full bg-burgundy text-ivory shadow-xl border border-goldLight/50 font-tajawal text-sm sm:text-base flex items-center gap-2 whitespace-nowrap">
+    <span id="toastText">كل عام وأنتِ بخير يا هُبُوشَتي ❤️</span>
+  </div>
+
+  <!-- COVER SCREEN (Envelope Intro) -->
+  <div id="coverScreen" class="px-4">
+    <div class="letter-card w-full max-w-md rounded-3xl p-8 sm:p-10 text-center flex flex-col items-center justify-center relative">
+      <div class="watermark-layer" aria-hidden="true"></div>
+
+      <div class="corner-ornament top-4 right-4 border-t-2 border-r-2 rounded-tr-xl"></div>
+      <div class="corner-ornament top-4 left-4 border-t-2 border-l-2 rounded-tl-xl"></div>
+      <div class="corner-ornament bottom-4 right-4 border-b-2 border-r-2 rounded-br-xl"></div>
+      <div class="corner-ornament bottom-4 left-4 border-b-2 border-l-2 rounded-bl-xl"></div>
+
+      <div class="card-content flex flex-col items-center">
+        <div class="wax-seal w-20 h-20 rounded-full bg-gradient-to-br from-burgundy to-burgundyDark text-goldLight flex items-center justify-center shadow-lg border-2 border-goldSoft/60 mb-6">
+          <svg class="w-9 h-9" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+
+        <p class="font-tajawal text-xs sm:text-sm tracking-widest text-goldSoft font-medium mb-2">
+          ١ يناير ٢٠٢٧ • رسالة خاصة
+        </p>
+
+        <h1 class="font-ruqaa text-4xl sm:text-5xl text-burgundy leading-snug mb-3">
+          إِلَى هُبُوشَتي
+        </h1>
+
+        <p class="font-amiri text-lg sm:text-xl text-burgundyDark/80 leading-relaxed mb-7 max-w-xs">
+          بريدٌ من القلبِ أُعِدَّ لكِ وحدكِ، ليكون أولَ ما يلامسُ روحكِ في مستهلِ هذا العام الجديد.
+        </p>
+
+        <button id="openGiftBtn" class="group relative px-8 py-3.5 rounded-full bg-gradient-to-l from-burgundy to-burgundyDark text-ivory font-tajawal font-medium text-base sm:text-lg shadow-lg hover:shadow-xl hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 border border-goldSoft/50 flex items-center gap-2.5 cursor-pointer">
+          <span>افتحي الرسالة</span>
+          <span class="text-xl group-hover:rotate-12 transition-transform">💌</span>
+        </button>
+
+        <p class="font-tajawal text-xs text-burgundy/60 mt-6">
+          بكلّ الحب — <span class="font-ruqaa text-base text-burgundy">طيف</span>
+        </p>
       </div>
+    </div>
+  </div>
 
-      <h2 id="card-title" class="font-amiri text-3xl text-burgundy font-bold leading-snug"></h2>
-      <p id="card-message" class="font-amiri text-xl leading-loose text-burgundyDark/90 whitespace-pre-line"></p>
-
-      <div class="pt-4 border-t border-goldSoft/30 flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          id="prev-btn"
-          class="rounded-xl px-5 py-2.5 text-sm font-bold border border-burgundy/30 text-burgundy hover:bg-cream transition"
-        >
-          السابقة
-        </button>
-        <button
-          type="button"
-          id="audio-toggle-btn"
-          class="rounded-xl px-4 py-2 text-xs sm:text-sm font-bold border border-goldSoft/60 bg-cream text-burgundy hover:bg-blush/50 transition"
-        >
-          إيقاف الصوت
-        </button>
-        <button
-          type="button"
-          id="next-btn"
-          class="rounded-xl px-5 py-2.5 text-sm font-bold bg-burgundy text-ivory hover:bg-burgundyDark transition"
-        >
-          التالية
-        </button>
+  <!-- MAIN APP HEADER -->
+  <header class="w-full max-w-2xl px-3 sm:px-4 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2 z-20">
+    <div class="flex items-center gap-2">
+      <span class="inline-flex w-8 h-8 rounded-full bg-burgundy/10 text-burgundy items-center justify-center border border-burgundy/20 shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </span>
+      <div class="leading-tight">
+        <div class="font-ruqaa text-xl text-burgundy">إِلَى هُبُوشَتي</div>
+        <div class="font-tajawal text-[11px] text-burgundy/65">بطاقات الإهداء • ١ يناير ٢٠٢٧</div>
       </div>
-    </section>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <!-- Love Counter -->
+      <button id="headerLoveBtn" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-white/70 hover:bg-white/95 border border-goldSoft/40 shadow-sm text-burgundy font-tajawal text-xs sm:text-sm flex items-center gap-1.5 transition cursor-pointer shrink-0" title="أحبك">
+        <span>❤️</span>
+        <span id="loveCount">0</span>
+      </button>
+
+      <!-- HTML5 Audio Element linked directly to repo file -->
+      <audio id="bgAudio" src="./2rrFrJSMvyI.mp3" autoplay loop preload="auto" playsinline></audio>
+      <input type="file" id="audioFileInput" accept="audio/*" class="hidden" />
+
+      <!-- Vintage Local Audio Control Bar -->
+      <div id="musicPill" class="flex flex-wrap items-center gap-1.5 px-2.5 py-1.5 rounded-2xl sm:rounded-full bg-white/80 backdrop-blur-sm border border-goldSoft/50 shadow-sm text-burgundy font-tajawal text-[11px] sm:text-xs">
+        <div class="flex items-center gap-1.5">
+          <div class="music-bars shrink-0" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="flex flex-col leading-tight">
+            <span id="audioTrackName" class="font-medium max-w-[115px] sm:max-w-[140px] truncate" title="حسام الرسام — انت روحي">حسام الرسام — انت روحي</span>
+            <span class="text-[9.5px] text-burgundy/65">يبدأ من 00:26 (بداية الغناء)</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1">
+          <label for="audioFileInput" id="uploadAudioLabel" class="px-2 py-1 rounded-full bg-blush/55 hover:bg-blush text-burgundy text-[10px] sm:text-[11px] font-medium border border-burgundy/15 transition cursor-pointer whitespace-nowrap" title="اختيار ملف الأغنية من جهازك">
+            تغيير الأغنية
+          </label>
+
+          <button id="audioPlayPauseBtn" class="w-6 h-6 rounded-full bg-burgundy text-ivory flex items-center justify-center hover:bg-burgundyDark transition cursor-pointer shrink-0" title="تشغيل / إيقاف الأغنية" aria-label="تشغيل أو إيقاف الأغنية">
+            <svg id="audioPlayIcon" class="w-3 h-3 mr-0.5" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <svg id="audioPauseIcon" class="w-3 h-3 hidden" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16"></rect>
+              <rect x="14" y="4" width="4" height="16"></rect>
+            </svg>
+          </button>
+
+          <button id="audioMuteBtn" class="w-6 h-6 rounded-full bg-white/90 hover:bg-blush/40 text-burgundy border border-goldSoft/40 flex items-center justify-center transition cursor-pointer shrink-0" title="كتم / تشغيل الصوت" aria-label="كتم أو تشغيل الصوت">
+            <svg id="volOnIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <svg id="volOffIcon" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+
+          <input type="range" id="volumeSlider" class="volume-slider hidden sm:block" min="0" max="1" step="0.05" value="0.85" title="مستوى الصوت" aria-label="مستوى الصوت" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CARDS STAGE -->
+  <main class="flex-1 w-full max-w-xl px-4 py-2 flex items-center justify-center z-20">
+    <div id="cardStage" class="card-stage relative w-full h-[64vh] min-h-[430px] max-h-[560px]">
+
+      <!-- CARD 1: إِلَى هُبُوشَتي -->
+      <article class="slide-card active letter-card rounded-3xl p-6 sm:p-10 flex flex-col justify-between" data-index="0">
+        <div class="watermark-layer" aria-hidden="true"></div>
+        <div class="corner-ornament top-3.5 right-3.5 border-t border-r rounded-tr-lg"></div>
+        <div class="corner-ornament top-3.5 left-3.5 border-t border-l rounded-tl-lg"></div>
+        <div class="corner-ornament bottom-3.5 right-3.5 border-b border-r rounded-br-lg"></div>
+        <div class="corner-ornament bottom-3.5 left-3.5 border-b border-l rounded-bl-lg"></div>
+
+        <div class="card-content flex items-center justify-between text-xs font-tajawal text-goldSoft">
+          <span>البطاقة ١ من ٦</span>
+          <span class="font-serifEn italic text-sm text-burgundy/60">With all my love</span>
+        </div>
+
+        <div class="card-content flex-1 flex flex-col items-center justify-center text-center my-4">
+          <div class="w-14 h-px bg-goldSoft/60 mb-6"></div>
+          <h2 class="font-ruqaa text-5xl sm:text-6xl text-burgundy drop-shadow-sm mb-5 leading-tight">
+            إِلَى هُبُوشَتي
+          </h2>
+          <p class="font-serifEn italic text-lg sm:text-xl text-burgundy/60 tracking-wide mb-6">
+            I love you, always &amp; forever
+          </p>
+          <div class="w-14 h-px bg-goldSoft/60"></div>
+        </div>
+
+        <div class="card-content flex items-center justify-between pt-3 border-t border-goldSoft/25">
+          <button class="like-btn px-4 py-2 rounded-full bg-blush/50 hover:bg-blush text-burgundy font-tajawal text-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+            <span>أحبك</span>
+            <span>❤️</span>
+          </button>
+          <span class="font-ruqaa text-xl text-burgundy/80">طيف</span>
+        </div>
+      </article>
+
+      <!-- CARD 2: ١ يناير ٢٠٢٧ -->
+      <article class="slide-card next letter-card rounded-3xl p-6 sm:p-10 flex flex-col justify-between" data-index="1">
+        <div class="watermark-layer" aria-hidden="true"></div>
+        <div class="corner-ornament top-3.5 right-3.5 border-t border-r rounded-tr-lg"></div>
+        <div class="corner-ornament top-3.5 left-3.5 border-t border-l rounded-tl-lg"></div>
+        <div class="corner-ornament bottom-3.5 right-3.5 border-b border-r rounded-br-lg"></div>
+        <div class="corner-ornament bottom-3.5 left-3.5 border-b border-l rounded-bl-lg"></div>
+
+        <div class="card-content flex items-center justify-between text-xs font-tajawal text-goldSoft">
+          <span>البطاقة ٢ من ٦</span>
+          <span class="font-serifEn italic text-sm text-burgundy/60">New Year Letter</span>
+        </div>
+
+        <div class="card-content flex-1 flex flex-col items-center justify-center text-center my-4 px-2">
+          <div class="inline-block px-5 py-1.5 rounded-full bg-burgundy/5 border border-goldSoft/50 font-amiri text-xl sm:text-2xl text-burgundy mb-6">
+            ١. يناير ٢٠٢٧
+          </div>
+
+          <h2 class="font-ruqaa text-3xl sm:text-4xl text-burgundy leading-relaxed mb-5">
+            أُرِيدُ كُلَّ أَعْوَامِي بِرِفْقَتِكَ
+          </h2>
+
+          <div class="flex items-center gap-3 w-full max-w-[200px] my-3">
+            <span class="flex-1 h-px bg-goldSoft/50"></span>
+            <span class="text-burgundy text-sm">✦</span>
+            <span class="flex-1 h-px bg-goldSoft/50"></span>
+          </div>
+
+          <p class="font-amiri text-xl sm:text-2xl text-burgundyDark/85 tracking-wide mt-3">
+            بَرِيدُ حُبِّ مُرْسَلٌ لِلسَّمَاءِ
+          </p>
+        </div>
+
+        <div class="card-content flex items-center justify-between pt-3 border-t border-goldSoft/25">
+          <button class="like-btn px-4 py-2 rounded-full bg-blush/50 hover:bg-blush text-burgundy font-tajawal text-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+            <span>أحبك</span>
+            <span>❤️</span>
+          </button>
+          <span class="font-tajawal text-xs text-burgundy/60">اسحبي للتالي ←</span>
+        </div>
+      </article>
+
+      <!-- CARD 3: إهداء -->
+      <article class="slide-card next letter-card rounded-3xl p-6 sm:p-9 flex flex-col justify-between" data-index="2">
+        <div class="watermark-layer" aria-hidden="true"></div>
+        <div class="corner-ornament top-3.5 right-3.5 border-t border-r rounded-tr-lg"></div>
+        <div class="corner-ornament top-3.5 left-3.5 border-t border-l rounded-tl-lg"></div>
+        <div class="corner-ornament bottom-3.5 right-3.5 border-b border-r rounded-br-lg"></div>
+        <div class="corner-ornament bottom-3.5 left-3.5 border-b border-l rounded-bl-lg"></div>
+
+        <div class="card-content flex items-center justify-between text-xs font-tajawal text-goldSoft">
+          <span>البطاقة ٣ من ٦</span>
+          <span class="font-serifEn italic text-sm text-burgundy/60">Dedication</span>
+        </div>
+
+        <div class="card-content card-scroll flex-1 overflow-y-auto flex flex-col items-center justify-center text-center my-3 px-1 sm:px-3">
+          <h2 class="font-ruqaa text-4xl text-burgundy mb-4">إهداء</h2>
+          <p class="font-amiri text-[19px] sm:text-[22px] text-burgundyDark leading-[1.95]">
+            إلى التي تطيب الحياة بقربها.<br/>
+            ويأنس قلبي بذكرها.<br/>
+            إلى التي أحببت فيها عمري وما تبقى منه،<br/>
+            وأودعت لديها من الأماني ما أرجو أن أحيا طويلاً لأراه يتحقق،<br/>
+            إليك يا حبيبتي أهدي حرفي.<br/>
+            يا أحن ما وهبتني الأقدار، ويا أعز ما أستودع الله في مستهل كل عام.
+          </p>
+        </div>
+
+        <div class="card-content flex items-center justify-between pt-3 border-t border-goldSoft/25">
+          <button class="like-btn px-4 py-2 rounded-full bg-blush/50 hover:bg-blush text-burgundy font-tajawal text-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+            <span>أحبك</span>
+            <span>❤️</span>
+          </button>
+          <span class="font-ruqaa text-xl text-burgundy/80">طيف</span>
+        </div>
+      </article>
+
+      <!-- CARD 4: امتنان وحنين -->
+      <article class="slide-card next letter-card rounded-3xl p-6 sm:p-9 flex flex-col justify-between" data-index="3">
+        <div class="watermark-layer" aria-hidden="true"></div>
+        <div class="corner-ornament top-3.5 right-3.5 border-t border-r rounded-tr-lg"></div>
+        <div class="corner-ornament top-3.5 left-3.5 border-t border-l rounded-tl-lg"></div>
+        <div class="corner-ornament bottom-3.5 right-3.5 border-b border-r rounded-br-lg"></div>
+        <div class="corner-ornament bottom-3.5 left-3.5 border-b border-l rounded-bl-lg"></div>
+
+        <div class="card-content flex items-center justify-between text-xs font-tajawal text-goldSoft">
+          <span>البطاقة ٤ من ٦</span>
+          <span class="font-serifEn italic text-sm text-burgundy/60">Gratitude</span>
+        </div>
+
+        <div class="card-content card-scroll flex-1 overflow-y-auto flex flex-col items-center justify-center text-center my-3 px-1 sm:px-2">
+          <p class="font-amiri text-[18px] sm:text-[21px] text-burgundyDark leading-[1.9] mb-4">
+            ها هو العام يتهيأ للرحيل، وفي نفسي امتنان عظيم لكل ما غمرت به أيامي من كلما سمعت صوتك، ولوجهك فى الحب والأنس، وللطمأنينة التي تسري في روحي الذي أودلو أطيل النظر إليه حتى أشبع من العمر كله.
+          </p>
+          <p class="font-amiri text-[18px] sm:text-[21px] text-burgundyDark leading-[1.9]">
+            أحبك محبة جعلتني شديد التعلق بالحياة، كثيرة التمني بطولها، ففي صحبتي لك متسع عذب لكل ما أرجوه من هذه الدنيا، وفي قلبي من الحنين إليك ما يجعلني أستزيد من لفاتك وأنا في حضرتك، وأشتاق إليك قبل أن يحين موعد غيابك.
+          </p>
+        </div>
+
+        <div class="card-content flex items-center justify-between pt-3 border-t border-goldSoft/25">
+          <button class="like-btn px-4 py-2 rounded-full bg-blush/50 hover:bg-blush text-burgundy font-tajawal text-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+            <span>أحبك</span>
+            <span>❤️</span>
+          </button>
+          <span class="font-ruqaa text-xl text-burgundy/80">طيف</span>
+        </div>
+      </article>
+
+      <!-- CARD 5: أنت أملي -->
+      <article class="slide-card next letter-card rounded-3xl p-6 sm:p-9 flex flex-col justify-between" data-index="4">
+        <div class="watermark-layer" aria-hidden="true"></div>
+        <div class="corner-ornament top-3.5 right-3.5 border-t border-r rounded-tr-lg"></div>
+        <div class="corner-ornament top-3.5 left-3.5 border-t border-l rounded-tl-lg"></div>
+        <div class="corner-ornament bottom-3.5 right-3.5 border-b border-r rounded-br-lg"></div>
+        <div class="corner-ornament bottom-3.5 left-3.5 border-b border-l rounded-bl-lg"></div>
+
+        <div class="card-content flex items-center justify-between text-xs font-tajawal text-goldSoft">
+          <span>البطاقة ٥ من ٦</span>
+          <span class="font-serifEn italic text-sm text-burgundy/60">My Sanctuary</span>
+        </div>
+
+        <div class="card-content card-scroll flex-1 overflow-y-auto flex flex-col items-center justify-center text-center my-3 px-1 sm:px-2">
+          <p class="font-amiri text-[18.5px] sm:text-[21px] text-burgundyDark leading-[1.9] mb-4">
+            أنت أملي الذي أطل من خلاله على الغد بعين محبة، وبلادي التي يطيب لي أن أقضي العمر آوي إليها، فأطمئن في رحابها، وأستريح من وعثاء أيامي بين ذراعيها.
+          </p>
+          <p class="font-amiri text-[18.5px] sm:text-[21px] text-burgundyDark leading-[1.9]">
+            أنت شمسي التي تستضيء بها نواحي روحي، وليلي الذي ألوذ بسكينته حين يضنيني بها النهار، وأنت من أحب أن أفضي إليها بكل ما يسكني، من أفراح صغيرة وأحزان دفينة وأحلام أخبتها بيني وبين مجيب الدعاء.
+          </p>
+        </div>
+
+        <div class="card-content flex items-center justify-between pt-3 border-t border-goldSoft/25">
+          <button class="like-btn px-4 py-2 rounded-full bg-blush/50 hover:bg-blush text-burgundy font-tajawal text-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+            <span>أحبك</span>
+            <span>❤️</span>
+          </button>
+          <span class="font-ruqaa text-xl text-burgundy/80">طيف</span>
+        </div>
+      </article>
+
+      <!-- CARD 6: ختاماً -->
+      <article class="slide-card next letter-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between" data-index="5">
+        <div class="watermark-layer" aria-hidden="true"></div>
+        <div class="corner-ornament top-3.5 right-3.5 border-t border-r rounded-tr-lg"></div>
+        <div class="corner-ornament top-3.5 left-3.5 border-t border-l rounded-tl-lg"></div>
+        <div class="corner-ornament bottom-3.5 right-3.5 border-b border-r rounded-br-lg"></div>
+        <div class="corner-ornament bottom-3.5 left-3.5 border-b border-l rounded-bl-lg"></div>
+
+        <div class="card-content flex items-center justify-between text-xs font-tajawal text-goldSoft">
+          <span>البطاقة ٦ من ٦</span>
+          <span class="font-serifEn italic text-sm text-burgundy/60">Finale</span>
+        </div>
+
+        <div class="card-content card-scroll flex-1 overflow-y-auto flex flex-col items-center justify-center text-center my-2 px-1 sm:px-2">
+          <h2 class="font-ruqaa text-3xl sm:text-4xl text-burgundy mb-2.5">ختامًا</h2>
+          <p class="font-amiri text-[17px] sm:text-[19.5px] text-burgundyDark leading-[1.82] mb-2.5">
+            يا ساكنة القلب، ويا حبيبة العمر،<br/>
+            في أستقبل عام جديد مافي نس من الرجال ان يديم اللي يبارك لي في محبتك، ويهبني أعواماً كثيرة إلى جوارك أقضيها في تأمل عينيك، والإصغاء إلى حديثك، والامتنان لوجودك.
+          </p>
+          <p class="font-amiri text-[17px] sm:text-[19.5px] text-burgundyDark leading-[1.82] mb-3">
+            فكل عام وأنت قرة عيني، وسُرُور نفسى، وأحب أمنيات العمر إلى قلبي.<br/>
+            وكل عام ولي من الحياة حظ رفقتك، ونعيم محبّتك، ودفء قربك.
+          </p>
+          <p class="font-serifEn italic text-lg sm:text-xl text-burgundy font-semibold">
+            Best wishes for the year to come!
+          </p>
+          <p class="font-ruqaa text-2xl text-burgundy mt-1">
+            — طيف
+          </p>
+        </div>
+
+        <div class="card-content flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-goldSoft/25">
+          <button class="like-btn px-3.5 py-2 rounded-full bg-blush/50 hover:bg-blush text-burgundy font-tajawal text-xs sm:text-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+            <span>أحبك</span>
+            <span>❤️</span>
+          </button>
+
+          <button id="celebrateBtn" class="px-4 py-2 rounded-full bg-gradient-to-l from-burgundy to-burgundyDark text-ivory font-tajawal text-xs sm:text-sm shadow-md hover:shadow-lg hover:scale-[1.03] active:scale-95 transition flex items-center gap-1.5 cursor-pointer border border-goldSoft/40">
+            <span>إعادة الاحتفال</span>
+            <span>✨</span>
+          </button>
+        </div>
+      </article>
+
+    </div>
   </main>
 
+  <!-- NAVIGATION FOOTER -->
+  <footer class="w-full max-w-xl px-4 pb-5 pt-2 flex items-center justify-between gap-3 z-20">
+    <button id="prevBtn" class="px-5 py-2.5 rounded-full bg-white/75 hover:bg-white text-burgundy border border-goldSoft/45 shadow-sm font-tajawal text-sm sm:text-base font-medium flex items-center gap-1.5 transition disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer">
+      <span>→</span>
+      <span>السابق</span>
+    </button>
+
+    <div id="dotsContainer" class="flex items-center gap-2" aria-label="التنقل بين البطاقات"></div>
+
+    <button id="nextBtn" class="px-5 py-2.5 rounded-full bg-burgundy hover:bg-burgundyDark text-ivory border border-goldSoft/40 shadow-md font-tajawal text-sm sm:text-base font-medium flex items-center gap-1.5 transition disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer">
+      <span>التالي</span>
+      <span>←</span>
+    </button>
+  </footer>
+
   <script>
-    const audio = document.getElementById('bg-audio');
-    const audioBtn = document.getElementById('audio-toggle-btn');
-    let userPausedAudio = false;
-
-    function syncAudioButton() {
-      if (audio.paused) {
-        audioBtn.textContent = 'تشغيل الصوت';
-      } else {
-        audioBtn.textContent = 'إيقاف الصوت';
-      }
-    }
-
-    async function tryAutoplay() {
-      if (userPausedAudio) return;
-      try {
-        audio.muted = false;
-        await audio.play();
-      } catch (_) {
-        // إذا منع المتصفح التشغيل التلقائي، سنشغله عند أول لمسة/نقرة
-      }
-      syncAudioButton();
-    }
-
-    function unlockOnFirstInteraction() {
-      const handler = async () => {
-        if (!userPausedAudio && audio.paused) {
-          try {
-            audio.muted = false;
-            await audio.play();
-          } catch (_) {}
+    /*************************************************************
+     * 1. POPULATE "I love you" REPEATING WATERMARK IN ALL CARDS
+     *************************************************************/
+    function populateWatermarks() {
+      const layers = document.querySelectorAll('.watermark-layer');
+      const phrase = 'I love you';
+      layers.forEach(layer => {
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < 95; i++) {
+          const span = document.createElement('span');
+          span.textContent = phrase;
+          frag.appendChild(span);
         }
-        syncAudioButton();
+        layer.appendChild(frag);
+      });
+    }
+    populateWatermarks();
+
+    /*************************************************************
+     * 2. CARDS NAVIGATION, SWIPE, KEYBOARD & 3D PARALLAX TILT
+     *************************************************************/
+    const cards = Array.from(document.querySelectorAll('.slide-card'));
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const dotsContainer = document.getElementById('dotsContainer');
+    const cardStage = document.getElementById('cardStage');
+    let currentIndex = 0;
+
+    const dots = cards.map((_, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'h-2.5 rounded-full transition-all duration-300 cursor-pointer';
+      btn.setAttribute('aria-label', `البطاقة ${idx + 1}`);
+      btn.addEventListener('click', () => goToCard(idx));
+      dotsContainer.appendChild(btn);
+      return btn;
+    });
+
+    function updateCardsUI() {
+      cards.forEach((card, idx) => {
+        card.classList.remove('active', 'prev', 'next');
+        card.style.transform = '';
+        if (idx === currentIndex) {
+          card.classList.add('active');
+        } else if (idx < currentIndex) {
+          card.classList.add('prev');
+        } else {
+          card.classList.add('next');
+        }
+      });
+
+      dots.forEach((dot, idx) => {
+        if (idx === currentIndex) {
+          dot.className = 'w-6 h-2.5 rounded-full bg-burgundy transition-all duration-300 cursor-pointer';
+        } else {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-burgundy/25 hover:bg-burgundy/50 transition-all duration-300 cursor-pointer';
+        }
+      });
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === cards.length - 1;
+    }
+
+    function goToCard(index) {
+      if (index < 0 || index >= cards.length || index === currentIndex) return;
+      currentIndex = index;
+      updateCardsUI();
+
+      if (currentIndex === cards.length - 1) {
+        setTimeout(() => {
+          triggerBurst(window.innerWidth / 2, window.innerHeight * 0.35, 36);
+          showToast('كل عام وأنتِ بخير يا هُبُوشَتي ❤️');
+        }, 350);
+      }
+    }
+
+    prevBtn.addEventListener('click', () => goToCard(currentIndex - 1));
+    nextBtn.addEventListener('click', () => goToCard(currentIndex + 1));
+
+    window.addEventListener('keydown', (e) => {
+      if (!document.getElementById('coverScreen').classList.contains('hidden-cover')) return;
+      if (e.key === 'ArrowLeft') goToCard(currentIndex + 1);
+      if (e.key === 'ArrowRight') goToCard(currentIndex - 1);
+    });
+
+    let touchStartX = 0;
+    let touchEndX = 0;
+    cardStage.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    cardStage.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchEndX - touchStartX;
+      if (Math.abs(diff) > 45) {
+        if (diff > 0) {
+          goToCard(currentIndex + 1);
+        } else {
+          goToCard(currentIndex - 1);
+        }
+      }
+    }, { passive: true });
+
+    cardStage.addEventListener('mousemove', (e) => {
+      const activeCard = cards[currentIndex];
+      if (!activeCard) return;
+      const rect = cardStage.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      activeCard.style.transform = `rotateY(${x * 7}deg) rotateX(${-y * 7}deg) scale(1.01)`;
+    });
+
+    cardStage.addEventListener('mouseleave', () => {
+      const activeCard = cards[currentIndex];
+      if (activeCard) activeCard.style.transform = '';
+    });
+
+    updateCardsUI();
+
+    /*************************************************************
+     * 3. LOVE COUNTER & CELEBRATION BUTTONS
+     *************************************************************/
+    let loveCount = 0;
+    const loveCountEl = document.getElementById('loveCount');
+    const headerLoveBtn = document.getElementById('headerLoveBtn');
+    const celebrateBtn = document.getElementById('celebrateBtn');
+
+    function addLove(e) {
+      loveCount += 1;
+      loveCountEl.textContent = loveCount;
+      const x = e && e.clientX ? e.clientX : window.innerWidth / 2;
+      const y = e && e.clientY ? e.clientY : window.innerHeight / 2;
+      triggerBurst(x, y, 18);
+    }
+
+    headerLoveBtn.addEventListener('click', addLove);
+    document.querySelectorAll('.like-btn').forEach(btn => btn.addEventListener('click', addLove));
+
+    if (celebrateBtn) {
+      celebrateBtn.addEventListener('click', (e) => {
+        triggerBurst(window.innerWidth / 2, window.innerHeight * 0.45, 54);
+        addLove(e);
+        showToast('أجمل الأمنيات لعامٍ يجمعنا ✨❤️');
+      });
+    }
+
+    /*************************************************************
+     * 4. TOAST NOTIFICATION
+     *************************************************************/
+    const toast = document.getElementById('toast');
+    const toastText = document.getElementById('toastText');
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastText.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3200);
+    }
+
+    /*************************************************************
+     * 5. HTML5 AUDIO PLAYER: "حسام الرسام - انت روحي"
+     *    Auto-plays from repo file (./2rrFrJSMvyI.mp3) from 26s,
+     *    with first-interaction unlock & optional local override.
+     *************************************************************/
+    const SONG_START_SECONDS = 26;
+
+    const bgAudio = document.getElementById('bgAudio');
+    const audioFileInput = document.getElementById('audioFileInput');
+    const audioTrackName = document.getElementById('audioTrackName');
+    const uploadAudioLabel = document.getElementById('uploadAudioLabel');
+    const musicPill = document.getElementById('musicPill');
+    const audioPlayPauseBtn = document.getElementById('audioPlayPauseBtn');
+    const audioPlayIcon = document.getElementById('audioPlayIcon');
+    const audioPauseIcon = document.getElementById('audioPauseIcon');
+    const audioMuteBtn = document.getElementById('audioMuteBtn');
+    const volOnIcon = document.getElementById('volOnIcon');
+    const volOffIcon = document.getElementById('volOffIcon');
+    const volumeSlider = document.getElementById('volumeSlider');
+
+    let isAudioPlaying = false;
+    let currentObjectUrl = null;
+    let hasStartedOnce = false;
+    let userPaused = false;
+
+    bgAudio.volume = parseFloat(volumeSlider.value);
+
+    function updateMusicUI(playing) {
+      isAudioPlaying = playing;
+      if (playing) {
+        musicPill.classList.add('music-playing');
+        audioPlayIcon.classList.add('hidden');
+        audioPauseIcon.classList.remove('hidden');
+      } else {
+        musicPill.classList.remove('music-playing');
+        audioPlayIcon.classList.remove('hidden');
+        audioPauseIcon.classList.add('hidden');
+      }
+    }
+
+    function updateMuteUI() {
+      const muted = bgAudio.muted || bgAudio.volume === 0;
+      if (muted) {
+        volOnIcon.classList.add('hidden');
+        volOffIcon.classList.remove('hidden');
+      } else {
+        volOnIcon.classList.remove('hidden');
+        volOffIcon.classList.add('hidden');
+      }
+    }
+
+    function seekToStartIfNeeded(force = false) {
+      if (!bgAudio.readyState) return;
+      const target = bgAudio.duration && bgAudio.duration > SONG_START_SECONDS ? SONG_START_SECONDS : 0;
+      if (force || bgAudio.currentTime < target) {
+        try {
+          bgAudio.currentTime = target;
+        } catch (err) {
+          // Ignore seek errors before metadata is ready
+        }
+      }
+    }
+
+    function playSong(forceSeekStart = false) {
+      if (userPaused && !forceSeekStart) return;
+      if (forceSeekStart || !hasStartedOnce) {
+        seekToStartIfNeeded(true);
+        hasStartedOnce = true;
+      }
+      bgAudio.muted = false;
+      bgAudio.play().then(() => {
+        updateMusicUI(true);
+        updateMuteUI();
+      }).catch(() => {
+        updateMusicUI(false);
+      });
+    }
+
+    // Cover Screen Open Action
+    const coverScreen = document.getElementById('coverScreen');
+    const openGiftBtn = document.getElementById('openGiftBtn');
+
+    openGiftBtn.addEventListener('click', () => {
+      coverScreen.classList.add('hidden-cover');
+      triggerBurst(window.innerWidth / 2, window.innerHeight / 2, 42);
+      userPaused = false;
+      playSong(true);
+    });
+
+    // Fallback unlock on first user interaction (for browsers blocking autoplay)
+    function unlockAudioOnInteraction() {
+      const handler = () => {
+        if (!userPaused && bgAudio.paused) {
+          playSong(!hasStartedOnce);
+        }
         document.removeEventListener('pointerdown', handler);
         document.removeEventListener('keydown', handler);
       };
@@ -185,92 +918,232 @@
       document.addEventListener('keydown', handler);
     }
 
-    audioBtn.addEventListener('click', async () => {
-      if (audio.paused) {
-        userPausedAudio = false;
-        try {
-          audio.muted = false;
-          await audio.play();
-        } catch (_) {}
-      } else {
-        userPausedAudio = true;
-        audio.pause();
+    audioFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
       }
-      syncAudioButton();
+      currentObjectUrl = URL.createObjectURL(file);
+      bgAudio.src = currentObjectUrl;
+      hasStartedOnce = false;
+      userPaused = false;
+      audioTrackName.textContent = file.name.replace(/\.[^/.]+$/, '') || 'حسام الرسام — انت روحي';
+      uploadAudioLabel.textContent = 'تغيير الأغنية';
+      bgAudio.load();
     });
 
-    audio.addEventListener('play', syncAudioButton);
-    audio.addEventListener('pause', syncAudioButton);
+    bgAudio.addEventListener('loadedmetadata', () => {
+      seekToStartIfNeeded(true);
+      if (!userPaused) {
+        playSong(true);
+      }
+    });
+
+    bgAudio.addEventListener('play', () => updateMusicUI(true));
+    bgAudio.addEventListener('pause', () => updateMusicUI(false));
+
+    bgAudio.addEventListener('ended', () => {
+      seekToStartIfNeeded(true);
+      bgAudio.play().catch(() => updateMusicUI(false));
+    });
+
+    bgAudio.addEventListener('error', () => {
+      updateMusicUI(false);
+      showToast('تأكدي من وجود ملف 2rrFrJSMvyI.mp3 في نفس مجلد الصفحة 🎵');
+    });
+
+    audioPlayPauseBtn.addEventListener('click', () => {
+      if (isAudioPlaying) {
+        userPaused = true;
+        bgAudio.pause();
+      } else {
+        userPaused = false;
+        playSong(!hasStartedOnce);
+      }
+    });
+
+    audioMuteBtn.addEventListener('click', () => {
+      bgAudio.muted = !bgAudio.muted;
+      updateMuteUI();
+    });
+
+    volumeSlider.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      bgAudio.volume = val;
+      if (val > 0 && bgAudio.muted) {
+        bgAudio.muted = false;
+      }
+      updateMuteUI();
+    });
 
     window.addEventListener('DOMContentLoaded', () => {
-      unlockOnFirstInteraction();
-      tryAutoplay();
+      unlockAudioOnInteraction();
+      playSong(true);
     });
 
-    const cards = [
-      {
-        badge: 'بداية العام',
-        title: 'عام جديد يليق بقلبك',
-        message:
-          'مع أول أيام ٢٠٢٧، أتمنى لك عاماً هادئاً مليئاً بالطمأنينة، وبدايات جميلة تشبه نقاءك وتفاصيلك التي لا تتكرر.',
-      },
-      {
-        badge: 'امتنان',
-        title: 'لأن حضورك يصنع الفرق',
-        message:
-          'في كل محطة مرت، كان وجودك علامة فارقة. عسى أن تبقى ضحكتك حاضرة، وأن تتحقق أمانيك خطوة بعد خطوة.',
-      },
-      {
-        badge: 'ختام الإهداء',
-        title: 'إلى أيام أجمل قادمة',
-        message:
-          'هذه البطاقة صغيرة، لكن معناها كبير: دعوات صادقة بأن يكون هذا العام أرحم، وأقرب إلى كل ما تحبين.',
-      },
-    ];
+    /*************************************************************
+     * 6. AMBIENT FLOATING HEARTS / PETALS CANVAS
+     *************************************************************/
+    const ambientCanvas = document.getElementById('ambientCanvas');
+    const aCtx = ambientCanvas.getContext('2d');
+    let ambientParticles = [];
+    let pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2, active: false };
 
-    let currentIndex = 0;
-
-    const badgeEl = document.getElementById('card-badge');
-    const counterEl = document.getElementById('card-counter');
-    const titleEl = document.getElementById('card-title');
-    const messageEl = document.getElementById('card-message');
-    const containerEl = document.getElementById('card-container');
-    const tabButtons = document.querySelectorAll('.tab-btn');
-
-    function toArabicDigits(num) {
-      return String(num).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+    function resizeCanvases() {
+      ambientCanvas.width = window.innerWidth;
+      ambientCanvas.height = window.innerHeight;
+      burstCanvas.width = window.innerWidth;
+      burstCanvas.height = window.innerHeight;
     }
 
-    function renderCard(index) {
-      currentIndex = (index + cards.length) % cards.length;
-      const item = cards[currentIndex];
+    class FloatingHeart {
+      constructor() {
+        this.reset(true);
+      }
+      reset(initial = false) {
+        this.x = Math.random() * ambientCanvas.width;
+        this.y = initial ? Math.random() * ambientCanvas.height : ambientCanvas.height + 24;
+        this.size = 6 + Math.random() * 11;
+        this.speedY = 0.25 + Math.random() * 0.55;
+        this.speedX = (Math.random() - 0.5) * 0.35;
+        this.opacity = 0.14 + Math.random() * 0.26;
+        this.rotation = Math.random() * Math.PI * 2;
+        this.rotSpeed = (Math.random() - 0.5) * 0.015;
+        this.color = Math.random() > 0.35 ? '#b33b52' : '#d6a46c';
+        this.isHeart = Math.random() > 0.3;
+      }
+      update() {
+        this.y -= this.speedY;
+        this.x += this.speedX + Math.sin(this.y * 0.012) * 0.22;
+        this.rotation += this.rotSpeed;
 
-      badgeEl.textContent = item.badge;
-      counterEl.textContent = `${toArabicDigits(currentIndex + 1)} / ${toArabicDigits(cards.length)}`;
-      titleEl.textContent = item.title;
-      messageEl.textContent = item.message;
+        if (pointer.active) {
+          const dx = this.x - pointer.x;
+          const dy = this.y - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 110 && dist > 0) {
+            const force = (110 - dist) / 110;
+            this.x += (dx / dist) * force * 1.6;
+            this.y += (dy / dist) * force * 1.6;
+          }
+        }
 
-      tabButtons.forEach((btn, i) => {
-        const active = i === currentIndex;
-        btn.classList.toggle('bg-burgundy', active);
-        btn.classList.toggle('text-ivory', active);
-        btn.classList.toggle('bg-ivory', !active);
-        btn.classList.toggle('text-burgundy', !active);
+        if (this.y < -30 || this.x < -30 || this.x > ambientCanvas.width + 30) {
+          this.reset(false);
+        }
+      }
+      draw() {
+        aCtx.save();
+        aCtx.translate(this.x, this.y);
+        aCtx.rotate(this.rotation);
+        aCtx.globalAlpha = this.opacity;
+        aCtx.fillStyle = this.color;
+
+        if (this.isHeart) {
+          const s = this.size / 14;
+          aCtx.scale(s, s);
+          aCtx.beginPath();
+          aCtx.moveTo(0, 4);
+          aCtx.bezierCurveTo(-8, -4, -14, 4, 0, 14);
+          aCtx.bezierCurveTo(14, 4, 8, -4, 0, 4);
+          aCtx.fill();
+        } else {
+          aCtx.beginPath();
+          aCtx.ellipse(0, 0, this.size * 0.65, this.size * 0.38, 0, 0, Math.PI * 2);
+          aCtx.fill();
+        }
+        aCtx.restore();
+      }
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+    });
+
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches[0]) {
+        pointer.x = e.touches[0].clientX;
+        pointer.y = e.touches[0].clientY;
+        pointer.active = true;
+      }
+    }, { passive: true });
+
+    /*************************************************************
+     * 7. BURST HEARTS / CONFETTI CANVAS
+     *************************************************************/
+    const burstCanvas = document.getElementById('burstCanvas');
+    const bCtx = burstCanvas.getContext('2d');
+    let burstParticles = [];
+
+    function triggerBurst(x, y, count = 20) {
+      const palette = ['#6e1d2f', '#a62d47', '#e08d99', '#c8a26a', '#f0cfa0'];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2.2 + Math.random() * 5.8;
+        burstParticles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2.4,
+          size: 7 + Math.random() * 9,
+          life: 1,
+          decay: 0.014 + Math.random() * 0.012,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          rotation: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.14
+        });
+      }
+    }
+
+    function animate() {
+      aCtx.clearRect(0, 0, ambientCanvas.width, ambientCanvas.height);
+      ambientParticles.forEach(p => {
+        p.update();
+        p.draw();
       });
 
-      containerEl.classList.remove('fade-in');
-      void containerEl.offsetWidth;
-      containerEl.classList.add('fade-in');
+      bCtx.clearRect(0, 0, burstCanvas.width, burstCanvas.height);
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const p = burstParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.11;
+        p.rotation += p.rotSpeed;
+        p.life -= p.decay;
+
+        if (p.life <= 0) {
+          burstParticles.splice(i, 1);
+          continue;
+        }
+
+        bCtx.save();
+        bCtx.translate(p.x, p.y);
+        bCtx.rotate(p.rotation);
+        bCtx.globalAlpha = Math.max(0, p.life);
+        bCtx.fillStyle = p.color;
+        const s = p.size / 14;
+        bCtx.scale(s, s);
+        bCtx.beginPath();
+        bCtx.moveTo(0, 4);
+        bCtx.bezierCurveTo(-8, -4, -14, 4, 0, 14);
+        bCtx.bezierCurveTo(14, 4, 8, -4, 0, 4);
+        bCtx.fill();
+        bCtx.restore();
+      }
+
+      requestAnimationFrame(animate);
     }
 
-    tabButtons.forEach((btn) => {
-      btn.addEventListener('click', () => renderCard(Number(btn.dataset.card)));
-    });
-
-    document.getElementById('prev-btn').addEventListener('click', () => renderCard(currentIndex - 1));
-    document.getElementById('next-btn').addEventListener('click', () => renderCard(currentIndex + 1));
-
-    renderCard(0);
+    window.addEventListener('resize', resizeCanvases);
+    window.onload = function () {
+      resizeCanvases();
+      ambientParticles = Array.from({ length: 34 }, () => new FloatingHeart());
+      animate();
+    };
   </script>
 </body>
 </html>
